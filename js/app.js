@@ -9,6 +9,9 @@ const ORS_KEY_STORAGE = "mibici_ors_key";
 // "monopatin", asi que usamos el mismo perfil ciclista (prioriza ciclovias
 // y calles tranquilas) para bici y monopatin.
 const ORS_PROFILE = "cycling-regular";
+// OpenRouteService se mudo: api.openrouteservice.org se apago el 24/11/2026
+// (responde "410 Gone"). Las mismas API keys andan en la direccion nueva.
+const ORS_DIRECTIONS_URL = "https://api.heigit.org/openrouteservice/v2/directions";
 
 // Como se arma y se elige la ruta segun el vehiculo. OpenRouteService no
 // tiene perfil de monopatin, asi que usamos el ciclista y ajustamos:
@@ -821,18 +824,29 @@ async function fetchOrsRoute(origin, dest, key, { alternatives = false, plain = 
   if (plain) delete body.options;
   if (alternatives) body.alternative_routes = { target_count: 3, share_factor: 0.6, weight_factor: 1.6 };
 
-  const res = await fetch(`https://api.openrouteservice.org/v2/directions/${ORS_PROFILE}/geojson`, {
-    method: "POST",
-    headers: { Authorization: key, "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
+  let res;
+  try {
+    res = await fetch(`${ORS_DIRECTIONS_URL}/${ORS_PROFILE}/geojson`, {
+      method: "POST",
+      headers: { Authorization: key, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new Error("sin conexión con el servicio de rutas. Revisá tu internet y probá de nuevo");
+  }
   if (!res.ok) {
+    // Clave mala/vencida o sin cupo: no tiene sentido reintentar, hay que avisar claro.
+    if (res.status === 401 || res.status === 403) {
+      throw new Error("la API key no es válida o venció. Revisala en ⚙️ (account.heigit.org)");
+    }
+    if (res.status === 429) throw new Error("se agotó el cupo diario gratis de rutas. Probá más tarde");
     const errBody = await res.json().catch(() => ({}));
     // Las alternativas tienen limites (ej. viajes muy largos): si falla, pedimos una sola;
     // y si aun asi falla, sin las opciones avanzadas (subidas/escaleras).
     if (alternatives) return fetchOrsRoute(origin, dest, key, { plain });
     if (!plain && res.status === 400) return fetchOrsRoute(origin, dest, key, { plain: true });
-    throw new Error(errBody?.error?.message || `Error ${res.status}`);
+    const msg = typeof errBody?.error === "string" ? errBody.error : errBody?.error?.message;
+    throw new Error(msg || `Error ${res.status}`);
   }
   return res.json();
 }
