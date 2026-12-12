@@ -733,34 +733,33 @@ async function loadNearbyPOIs(lat, lon, attempt = 1) {
   }
 }
 
-// --- Ciclovias reales sobre el mapa (bajo demanda, area visible) ---
+// --- Vias para bici sobre el mapa (bajo demanda, area visible) ---
 async function toggleCycleways() {
   if (state.cyclewaysVisible) {
     if (state.cyclewaysLayer) state.map.removeLayer(state.cyclewaysLayer);
     state.cyclewaysLayer = null;
     state.cyclewaysVisible = false;
     el.btnToggleLanes.classList.remove("active");
-    el.btnToggleLanes.textContent = "🚴 Ver ciclovías";
+    el.btnToggleLanes.textContent = "🚴 Vías para bici";
+    return;
+  }
+
+  // Con mucho zoom out la consulta cubre toda la ciudad y Overpass suele cortar
+  if (state.map.getZoom() < 13) {
+    setStatus("Acercá el mapa para ver las vías para bici", null, { autoHideMs: 4000 });
     return;
   }
 
   el.btnToggleLanes.textContent = "Cargando…";
   try {
-    const ways = await fetchCycleways(state.map.getBounds());
-    state.cyclewaysLayer = L.layerGroup(
-      ways.map((w) =>
-        L.polyline(
-          w.geometry.map((p) => [p.lat, p.lon]),
-          { color: "#1a73e8", weight: 4, opacity: 0.7, dashArray: "1 8", lineCap: "round" }
-        )
-      )
-    ).addTo(state.map);
+    const ways = await fetchBikeWays(state.map.getBounds());
+    state.cyclewaysLayer = buildBikeLayer(ways).addTo(state.map);
     state.cyclewaysVisible = true;
     el.btnToggleLanes.classList.add("active");
-    el.btnToggleLanes.textContent = ways.length ? "🚴 Ciclovías" : "🚴 Sin datos acá";
+    el.btnToggleLanes.textContent = ways.length ? "🚴 Vías para bici" : "🚴 Sin datos acá";
   } catch {
-    el.btnToggleLanes.textContent = "🚴 Ver ciclovías";
-    setStatus("No se pudieron cargar las ciclovías ahora — probá de nuevo", "error", { autoHideMs: 5000 });
+    el.btnToggleLanes.textContent = "🚴 Vías para bici";
+    setStatus("No se pudieron cargar las vías para bici ahora — probá de nuevo", "error", { autoHideMs: 5000 });
   }
 }
 el.btnToggleLanes.addEventListener("click", toggleCycleways);
