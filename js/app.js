@@ -746,7 +746,7 @@ async function toggleCycleways() {
 
   el.btnToggleLanes.textContent = "Cargando…";
   try {
-    const ways = await fetchCycleways(state.map.getBounds());
+    const ways = await fetchOfficialCycleways();
     state.cyclewaysLayer = L.layerGroup(
       ways.map((w) =>
         L.polyline(

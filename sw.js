@@ -3,7 +3,7 @@
 // el cascaron de la app disponible aunque se pierda la conexion un instante.
 // Los datos en vivo (clima, rutas, POIs) siguen necesitando internet.
 
-const CACHE_NAME = "mibici-shell-v10";
+const CACHE_NAME = "mibici-shell-v11";
 const TILE_CACHE_NAME = "mibici-tiles-v1";
 const SHELL_FILES = [
   "./",
@@ -21,6 +21,7 @@ const SHELL_FILES = [
   "./manifest.json",
   "./data/esquinas.json", // indice de esquinas: la busqueda anda aun sin señal
   "./data/talleres.json", // talleres y gomerias: tambien sin señal
+  "./data/bicicircuitos.geojson", // ciclovias oficiales: tambien sin señal
 ];
 
 self.addEventListener("install", (event) => {
