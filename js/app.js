@@ -747,13 +747,17 @@ async function toggleCycleways() {
   el.btnToggleLanes.textContent = "Cargando…";
   try {
     const ways = await fetchOfficialCycleways();
+    // Linea solida con borde blanco (mismo criterio que la ruta) para que se
+    // vea sobre cualquier color de mapa. interactive:false: no interfiere con
+    // arrastrar/tocar el mapa y ahorra trabajo al renderizar.
     state.cyclewaysLayer = L.layerGroup(
-      ways.map((w) =>
-        L.polyline(
-          w.geometry.map((p) => [p.lat, p.lon]),
-          { color: "#1a73e8", weight: 4, opacity: 0.7, dashArray: "1 8", lineCap: "round" }
-        )
-      )
+      ways.flatMap((w) => {
+        const latlngs = w.geometry.map((p) => [p.lat, p.lon]);
+        return [
+          L.polyline(latlngs, { color: "#ffffff", weight: 8, opacity: 0.85, lineCap: "round", lineJoin: "round", interactive: false }),
+          L.polyline(latlngs, { color: "#1a73e8", weight: 5, opacity: 1, lineCap: "round", lineJoin: "round", interactive: false }),
+        ];
+      })
     ).addTo(state.map);
     state.cyclewaysVisible = true;
     el.btnToggleLanes.classList.add("active");
