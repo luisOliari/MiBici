@@ -1013,6 +1013,7 @@ async function calculateRoute({ fromHere = false, reroute = false } = {}) {
     el.routeNoKey.classList.remove("hidden");
     el.routeResult.classList.add("hidden");
     setCardExpanded(true);
+    window.mibiciTrack?.("ruta-sin-clave", "Quiso calcular una ruta sin API key");
     return false;
   }
   const origin = fromHere ? state.userLocation : state.originLocation || state.userLocation;
@@ -1058,6 +1059,7 @@ async function calculateRoute({ fromHere = false, reroute = false } = {}) {
 
     stopNavigation({ silent: true });
     selectRoute(best);
+    window.mibiciTrack?.("ruta-calculada", "Ruta calculada");
     el.routeResult.classList.remove("hidden");
 
     const voiceOk = "speechSynthesis" in window;
@@ -1216,6 +1218,7 @@ function startNavigation() {
     return;
   }
   unlockSpeech();
+  window.mibiciTrack?.("navegacion-iniciada", "Navegación iniciada");
 
   state.isNavigating = true;
   window.__mibiciNavigating = true;
@@ -1496,7 +1499,7 @@ async function openHelpSheet() {
                 <div class="help-sub">${formatDistance(p.dist)} ${compassWord(here.lat, here.lon, p.lat, p.lon)} · ${minutes(p.dist)} min caminando</div>
                 ${where ? `<div class="help-sub">${escapeHtml(where)}</div>` : ""}
                 ${p.h ? `<div class="help-sub">🕒 ${escapeHtml(p.h)}</div>` : ""}
-                ${p.p ? `<a class="help-sub popup-link" href="tel:${escapeHtml(p.p.split(/[\/;,]/)[0].replace(/[^\d+]/g, ""))}">📞 ${escapeHtml(p.p)}</a>` : ""}
+                ${p.p ? `<a class="help-sub popup-link" data-taller="${p.lat},${p.lon}" href="tel:${escapeHtml(p.p.split(/[\/;,]/)[0].replace(/[^\d+]/g, ""))}">📞 ${escapeHtml(p.p)}</a>` : ""}
               </div>
               <button class="btn-primary help-go" data-lat="${p.lat}" data-lon="${p.lon}">Ir</button>
             </div>`;
@@ -1517,6 +1520,7 @@ async function openHelpSheet() {
 // Pone el taller como destino y calcula la ruta desde donde estas. Si venias
 // navegando (pinchaste en pleno viaje), sigue navegando hacia el taller.
 async function goToTaller(place) {
+  window.mibiciTrackTaller?.("ir", place);
   const wasNavigating = state.isNavigating;
   if (wasNavigating) stopNavigation({ silent: true });
   setDestModeUI("address");

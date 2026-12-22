@@ -51,7 +51,7 @@ function allTalleres() {
 function tallerPopupHtml(p) {
   const type = TALLER_TYPES[p.t];
   const where = p.a || (p.c ? `cerca de ${p.c}` : "");
-  const phone = p.p ? `<a class="popup-link" href="tel:${escapeHtml(p.p.split(/[\/;,]/)[0].replace(/[^\d+]/g, ""))}">📞 ${escapeHtml(p.p)}</a>` : "";
+  const phone = p.p ? `<a class="popup-link" data-taller="${p.lat},${p.lon}" href="tel:${escapeHtml(p.p.split(/[\/;,]/)[0].replace(/[^\d+]/g, ""))}">📞 ${escapeHtml(p.p)}</a>` : "";
   return `<div class="taller-popup">
     <strong>${type.icon} ${escapeHtml(p.n)}</strong>
     <span>${escapeHtml(type.label)}</span>
@@ -80,10 +80,27 @@ async function renderTalleresLayer(map) {
             iconAnchor: [15, 15],
           }),
           zIndexOffset: p.t === "taller" || p.t === "mio" ? 500 : 300,
-        }).bindPopup(() => tallerPopupHtml(p), { minWidth: 200 })
+        }).bindPopup(() => {
+          window.mibiciTrackTaller?.("visto", p); // se llama cada vez que se abre el globo
+          return tallerPopupHtml(p);
+        }, { minWidth: 200 })
       )
   ).addTo(map);
 }
+
+// Toques en el telefono de un taller (en el globo del mapa o en "¿Dónde
+// arreglo la bici?"). En captura, porque los globos de Leaflet frenan el click.
+document.addEventListener(
+  "click",
+  (e) => {
+    const link = e.target.closest?.("a[data-taller]");
+    if (!link) return;
+    const [lat, lon] = link.dataset.taller.split(",").map(Number);
+    const place = allTalleres().find((p) => p.lat === lat && p.lon === lon);
+    window.mibiciTrackTaller?.("llamada", place);
+  },
+  true
+);
 
 function saveMyTaller(lat, lon, name) {
   const mine = loadMyTalleres();
