@@ -1050,6 +1050,7 @@ async function calculateRoute({ fromHere = false, reroute = false } = {}) {
     if (reroute) {
       state.route = routes[0];
       drawRoute(routes[0]);
+      window.mibiciTrack?.("ruta-recalculada", "Ruta recalculada en navegación");
       return true; // en navegacion no tocamos la tarjeta ni la camara
     }
 
@@ -1499,7 +1500,7 @@ async function openHelpSheet() {
                 <div class="help-sub">${formatDistance(p.dist)} ${compassWord(here.lat, here.lon, p.lat, p.lon)} · ${minutes(p.dist)} min caminando</div>
                 ${where ? `<div class="help-sub">${escapeHtml(where)}</div>` : ""}
                 ${p.h ? `<div class="help-sub">🕒 ${escapeHtml(p.h)}</div>` : ""}
-                ${p.p ? `<a class="help-sub popup-link" data-taller="${p.lat},${p.lon}" href="tel:${escapeHtml(p.p.split(/[\/;,]/)[0].replace(/[^\d+]/g, ""))}">📞 ${escapeHtml(p.p)}</a>` : ""}
+                ${p.p ? `<a class="help-sub popup-link" data-taller="${Number(p.lat)},${Number(p.lon)},${p.t === "mio" ? "mio" : "pub"}" href="tel:${escapeHtml(p.p.split(/[\/;,]/)[0].replace(/[^\d+]/g, ""))}">📞 ${escapeHtml(p.p)}</a>` : ""}
               </div>
               <button class="btn-primary help-go" data-lat="${p.lat}" data-lon="${p.lon}">Ir</button>
             </div>`;

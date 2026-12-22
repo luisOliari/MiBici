@@ -23,7 +23,11 @@ new = f"{today}-{n}"
 (root / "version.json").write_text(json.dumps({"version": new}) + "\n", encoding="utf-8")
 
 index = root / "index.html"
-index.write_text(index.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
+html = index.read_text(encoding="utf-8").replace(old, new)
+# Los ?v= de los scripts y estilos pueden haber quedado con otra version
+# (por ejemplo si se subieron a mano): se pasan todos a la nueva.
+html = re.sub(r"\?v=\d{4}\.\d{2}\.\d{2}-\d+", f"?v={new}", html)
+index.write_text(html, encoding="utf-8")
 
 sw = root / "sw.js"
 sw.write_text(

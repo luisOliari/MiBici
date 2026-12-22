@@ -51,7 +51,7 @@ function allTalleres() {
 function tallerPopupHtml(p) {
   const type = TALLER_TYPES[p.t];
   const where = p.a || (p.c ? `cerca de ${p.c}` : "");
-  const phone = p.p ? `<a class="popup-link" data-taller="${p.lat},${p.lon}" href="tel:${escapeHtml(p.p.split(/[\/;,]/)[0].replace(/[^\d+]/g, ""))}">📞 ${escapeHtml(p.p)}</a>` : "";
+  const phone = p.p ? `<a class="popup-link" data-taller="${Number(p.lat)},${Number(p.lon)},${p.t === "mio" ? "mio" : "pub"}" href="tel:${escapeHtml(p.p.split(/[\/;,]/)[0].replace(/[^\d+]/g, ""))}">📞 ${escapeHtml(p.p)}</a>` : "";
   return `<div class="taller-popup">
     <strong>${type.icon} ${escapeHtml(p.n)}</strong>
     <span>${escapeHtml(type.label)}</span>
@@ -95,8 +95,10 @@ document.addEventListener(
   (e) => {
     const link = e.target.closest?.("a[data-taller]");
     if (!link) return;
-    const [lat, lon] = link.dataset.taller.split(",").map(Number);
-    const place = allTalleres().find((p) => p.lat === lat && p.lon === lon);
+    const [lat, lon, kind] = link.dataset.taller.split(",");
+    const place = allTalleres().find(
+      (p) => p.lat === Number(lat) && p.lon === Number(lon) && (p.t === "mio") === (kind === "mio")
+    );
     window.mibiciTrackTaller?.("llamada", place);
   },
   true

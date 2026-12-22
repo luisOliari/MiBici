@@ -18,7 +18,11 @@ const STATS_CODE = ""; // ej: "mibici"
 
 (function () {
   const queue = [];
-  const isLocal = /^(localhost|127\.|\[::1\]|192\.168\.|10\.)/.test(location.hostname) || location.protocol === "file:";
+  // Pruebas en tu compu o en la red de tu casa no cuentan (IPv4 privadas, localhost e IPv6 locales).
+  const isLocal =
+    /^(localhost|0\.0\.0\.0|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[::1\]|\[f[cd][0-9a-f]{0,2}:|\[fe80:)/i.test(location.hostname) ||
+    /\.local$/i.test(location.hostname) ||
+    location.protocol === "file:";
   const enabled = Boolean(STATS_CODE) && !isLocal;
 
   // Convierte un nombre en algo apto para el panel: "Bicicleteria Lo de Pepe" -> "bicicleteria-lo-de-pepe"
