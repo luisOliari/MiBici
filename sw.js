@@ -16,6 +16,7 @@ const SHELL_FILES = [
   "./js/voice.js",
   "./js/talleres.js",
   "./js/app.js",
+  "./js/stats.js",
   "./vendor/leaflet.css",
   "./vendor/leaflet.js",
   "./manifest.json",

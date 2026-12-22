@@ -1013,6 +1013,7 @@ async function calculateRoute({ fromHere = false, reroute = false } = {}) {
     el.routeNoKey.classList.remove("hidden");
     el.routeResult.classList.add("hidden");
     setCardExpanded(true);
+    window.mibiciTrack?.("ruta-sin-clave", "Quiso calcular una ruta sin API key");
     return false;
   }
   const origin = fromHere ? state.userLocation : state.originLocation || state.userLocation;
@@ -1049,6 +1050,7 @@ async function calculateRoute({ fromHere = false, reroute = false } = {}) {
     if (reroute) {
       state.route = routes[0];
       drawRoute(routes[0]);
+      window.mibiciTrack?.("ruta-recalculada", "Ruta recalculada en navegación");
       return true; // en navegacion no tocamos la tarjeta ni la camara
     }
 
@@ -1058,6 +1060,7 @@ async function calculateRoute({ fromHere = false, reroute = false } = {}) {
 
     stopNavigation({ silent: true });
     selectRoute(best);
+    window.mibiciTrack?.("ruta-calculada", "Ruta calculada");
     el.routeResult.classList.remove("hidden");
 
     const voiceOk = "speechSynthesis" in window;
@@ -1216,6 +1219,7 @@ function startNavigation() {
     return;
   }
   unlockSpeech();
+  window.mibiciTrack?.("navegacion-iniciada", "Navegación iniciada");
 
   state.isNavigating = true;
   window.__mibiciNavigating = true;
@@ -1505,6 +1509,12 @@ async function openHelpSheet() {
     )
     .join("") || '<p class="settings-help">No encontré lugares cargados.</p>';
 
+  // Toques en el telefono de cada lugar de la lista, para el contador de visitas.
+  const shown = groups.filter((g) => g.items.length).flatMap((g) => g.items);
+  el.helpList.querySelectorAll(".help-item").forEach((item, i) =>
+    item.querySelector("a.popup-link")?.addEventListener("click", () => window.mibiciTrackTaller?.("llamada", shown[i]))
+  );
+
   el.helpList.querySelectorAll(".help-go").forEach((b) =>
     b.addEventListener("click", () => {
       const place = allTalleres().find((p) => p.lat === Number(b.dataset.lat) && p.lon === Number(b.dataset.lon));
@@ -1517,6 +1527,7 @@ async function openHelpSheet() {
 // Pone el taller como destino y calcula la ruta desde donde estas. Si venias
 // navegando (pinchaste en pleno viaje), sigue navegando hacia el taller.
 async function goToTaller(place) {
+  window.mibiciTrackTaller?.("ir", place);
   const wasNavigating = state.isNavigating;
   if (wasNavigating) stopNavigation({ silent: true });
   setDestModeUI("address");
