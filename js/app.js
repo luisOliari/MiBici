@@ -1500,7 +1500,7 @@ async function openHelpSheet() {
                 <div class="help-sub">${formatDistance(p.dist)} ${compassWord(here.lat, here.lon, p.lat, p.lon)} · ${minutes(p.dist)} min caminando</div>
                 ${where ? `<div class="help-sub">${escapeHtml(where)}</div>` : ""}
                 ${p.h ? `<div class="help-sub">🕒 ${escapeHtml(p.h)}</div>` : ""}
-                ${p.p ? `<a class="help-sub popup-link" data-taller="${Number(p.lat)},${Number(p.lon)},${p.t === "mio" ? "mio" : "pub"}" href="tel:${escapeHtml(p.p.split(/[\/;,]/)[0].replace(/[^\d+]/g, ""))}">📞 ${escapeHtml(p.p)}</a>` : ""}
+                ${p.p ? `<a class="help-sub popup-link" href="tel:${escapeHtml(p.p.split(/[\/;,]/)[0].replace(/[^\d+]/g, ""))}">📞 ${escapeHtml(p.p)}</a>` : ""}
               </div>
               <button class="btn-primary help-go" data-lat="${p.lat}" data-lon="${p.lon}">Ir</button>
             </div>`;
@@ -1508,6 +1508,12 @@ async function openHelpSheet() {
           .join("")
     )
     .join("") || '<p class="settings-help">No encontré lugares cargados.</p>';
+
+  // Toques en el telefono de cada lugar de la lista, para el contador de visitas.
+  const shown = groups.filter((g) => g.items.length).flatMap((g) => g.items);
+  el.helpList.querySelectorAll(".help-item").forEach((item, i) =>
+    item.querySelector("a.popup-link")?.addEventListener("click", () => window.mibiciTrackTaller?.("llamada", shown[i]))
+  );
 
   el.helpList.querySelectorAll(".help-go").forEach((b) =>
     b.addEventListener("click", () => {
